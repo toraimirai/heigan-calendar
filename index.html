@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>併願絞り込みナビ</title>
+<meta name="claude:search" content="首都圏の私立大学36校の一般入試から、第一志望と併願校の受験方式を選んで自分の入試カレンダーをつくる「併願絞り込みナビ」というアプリ。第一志望の学部学科と受験科目を選び、方式にチェックを入れると、試験日・合格発表・手続締切が月のカレンダーに入る。興味のある大学を3つまで選ぶと、受験科目で受けられる学部・学科とキャンパス、第一志望と比べた難しさの目安が出る。併願スケジュール表、受験カレンダーとも呼べる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#17151c);--card:light-dark(#fff,#211f28);--ink:light-dark(#1d1b22,#ecebf0);--mute:light-dark(#5f5b66,#a9a5b3);--line:light-dark(#dcd8d0,#3a3644);--acc:light-dark(#5a3fc0,#b3a2f5);--accbg:light-dark(#efebfb,#2c2640);--on:light-dark(#fff,#17151c);--sub:light-dark(#1f7a6c,#6fd0bf);--warn:light-dark(#a3341a,#ff9a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+main{max-width:920px;margin:0 auto;padding:0 16px 60px}
+h2{font-size:20px;line-height:1.3;margin:0 0 4px}
+h3{font-size:16px;margin:22px 0 8px}
+p{margin:0 0 8px}
+.note{color:var(--mute);font-size:13px}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!-- Googleアナリティクス：公開ページ（pages.dev）で開いたときだけ読み込む -->
+<script>
+if(location.hostname.endsWith('.pages.dev')){
+  const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-L1WNKE6V4B';document.head.appendChild(g);
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){dataLayer.push(arguments)};
+  gtag('js',new Date());
+  gtag('config','G-L1WNKE6V4B',{allow_google_signals:false,allow_ad_personalization_signals:false});
+}
+</script>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<style>
+header{background:var(--card);border-bottom:1px solid var(--line);margin-bottom:20px}
+header .in{max-width:920px;margin:0 auto;padding:18px 16px 14px;position:relative}
+header h1{padding-right:120px}
+#cw{position:absolute;top:16px;right:16px;z-index:6}
+header h1{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0 0 4px}
+header p{color:var(--mute);font-size:14px;margin:0}
+.steps{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:13px;color:var(--mute)}
+.steps b{color:var(--acc)}
+</style>
+<header><div class="in">
+<div id="cw"></div>
+<h1>併願絞り込みナビ</h1>
+<p>首都圏３６の私立大学の一般入試情報を掲載。第一志望と併願校の受験方式を選ぶと、試験日・合格発表・手続締切が月のカレンダーに入ります。</p>
+<div class="steps" id="steps"></div>
+</div></header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.qh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;margin-bottom:10px}
+.qh i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;flex:none}
+select{width:100%;padding:10px 12px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:10px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.chip.pre{background:var(--bg)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.btn{min-height:46px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.back{background:none;border:0;color:var(--acc);cursor:pointer;padding:8px 0;font-size:14px;min-height:40px}
+.hint{font-size:13px;color:var(--warn);margin:4px 0 0}
+#load{padding:30px 0;color:var(--mute)}
+</style>
+<main>
+<div id="load">入試データを読み込んでいます…</div>
+<div class="nav" id="nav"></div>
+<div id="view"></div>
+
+<style>
+.box{border:2px solid var(--acc);border-radius:14px;background:var(--accbg);padding:14px;margin-bottom:16px}
+.box .bt{font-weight:700;color:var(--acc);font-size:17px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;cursor:pointer}
+.opt.on{border:2px solid var(--acc);padding:11px 13px}
+.opt.ng{opacity:.75}
+.opt .dt{font-weight:700;font-size:19px;color:var(--acc);min-width:4.6em}
+.opt .mn{font-weight:500}
+.opt .sub{font-size:13px;color:var(--mute)}
+.opt input{width:24px;height:24px;accent-color:var(--acc)}
+.tg{display:inline-block;font-size:12px;border-radius:5px;padding:0 6px;margin-left:6px;background:var(--accbg);color:var(--acc);white-space:nowrap;vertical-align:1px}
+.tg.ng{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.tg.in{background:var(--sub);color:var(--on)}
+.tg.fc{background:var(--acc);color:var(--on)}
+td .btn{white-space:nowrap}
+details.sj{font-size:13px;color:var(--mute);margin-top:4px}
+details.sj summary{cursor:pointer;color:var(--acc);min-height:28px}
+.cf{font-size:13px;color:var(--warn)}
+</style>
+
+<style>
+.tabs{display:flex;gap:6px;margin:6px 0 10px}
+.tabs button{min-height:40px;padding:4px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:84px;padding:3px;font-size:12px;line-height:1.3;background:var(--card)}
+.cal .h{min-height:0;text-align:center;font-weight:500;background:var(--bg)}
+.cal .o{background:var(--bg)}
+.cal .n{font-weight:500;color:var(--mute);font-size:12px}
+.cal .su .n,.cal .h.su{color:var(--warn)}
+.cal .sa .n,.cal .h.sa{color:#3a6fd8}
+.ev{display:block;border-radius:4px;padding:1px 3px;margin:2px 0;font-weight:500;overflow-wrap:anywhere;background:var(--sub);color:var(--on)}
+.ev.f{background:var(--acc)}
+.ev.k{background:transparent;border:1px dashed var(--sub);color:var(--sub)}
+.ev.c{background:var(--mute);color:var(--on)}
+.ev .dp{display:block;font-weight:400;font-size:11px}
+.ev .ms{display:block;font-weight:400;font-size:11px;opacity:.9;border-top:1px solid currentColor;margin-top:1px;padding-top:1px}
+.sm .dp{font-size:inherit}
+.sm{display:block;color:var(--mute);font-size:11px;overflow-wrap:anywhere}
+.sm.r{color:var(--ink)}
+.sm.p{color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--mute);margin:8px 0}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend .ev{display:inline-block;margin:0}
+.warn{border-left:4px solid var(--warn);background:var(--card);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:500;white-space:nowrap}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:18px}
+.big .btn{min-height:56px;font-size:16px}
+.btn.go.or{background:light-dark(#c2571a,#ffa45c);border-color:light-dark(#c2571a,#ffa45c);color:var(--on)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.cal div{min-height:64px;font-size:10px;padding:2px}.sm{font-size:10px}.opt .dt{font-size:16px}}
+</style>
+
+<style>
+.ug{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr));gap:6px}
+.ug button{min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:14px;padding:4px}
+.ug button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
+.ug button:disabled{opacity:.4;cursor:not-allowed}
+.dl{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.fh{background:var(--bg);font-weight:500;font-size:14px;padding:6px 12px;border-top:1px solid var(--line)}
+.fh:first-child{border-top:0}
+.dr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:var(--card);padding:10px 12px;cursor:pointer;min-height:52px}
+.dr[aria-expanded=true]{background:var(--accbg)}
+.dr .cp{font-size:13px;color:var(--mute)}
+.tier{font-size:13px;font-weight:700;white-space:nowrap;text-align:right}
+.t0{color:var(--warn)}.t1{color:var(--acc)}.t2{color:var(--sub)}.t3{color:var(--mute)}
+.tg.gr{background:transparent;border:1px solid currentColor;font-weight:700}
+.tg.ok{background:var(--sub);color:var(--on)}
+.opt.off{opacity:.55}
+.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.fm label{display:block;font-weight:500;font-size:14px}
+.fm input{display:block;width:100%;margin-top:4px;padding:10px 12px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px "Noto Sans JP",sans-serif}
+.fm input.miss{border:2px solid var(--warn)}
+.fm input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.fm .seg2{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.fm label:first-child{grid-column:1/-1}
+.req{font-size:11px;color:var(--on);background:var(--warn);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:500}
+.opt2{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:400}
+.flt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 4px}
+.flt .chips{margin:6px 0 4px}
+.panel{padding:4px 12px 14px;background:var(--accbg);border-top:1px solid var(--line)}
+@media(max-width:600px){.dr{grid-template-columns:minmax(0,1fr) auto}.dr .cp{grid-column:1/-1;grid-row:2}}
+.foot{margin-top:36px;font-size:13px;color:var(--mute)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:flex-start;position:relative}
+@media(max-width:600px){.nav{gap:6px}.nav .btn,.cond summary{font-size:13px;padding:4px 10px;min-height:38px}}
+.nav .btn{min-height:40px;font-size:14px}
+.nav .clr{color:var(--warn);border-color:var(--warn)}
+.nav .clr[data-c]{background:var(--warn);color:var(--on)}
+@media(max-width:600px){.nav{gap:5px}.nav .btn{font-size:13px;padding:4px 8px;min-height:40px}}
+.cond table{position:absolute;right:0;top:calc(100% + 6px);width:min(600px,calc(100vw - 32px));z-index:5;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.cond summary{display:inline-flex;align-items:center;list-style:none;min-height:40px;font-size:14px}
+.cond summary::-webkit-details-marker{display:none}
+.cond summary::after{content:'▼';font-size:10px;margin-left:6px}
+.cond[open] summary::after{content:'▲'}
+
+.cond table{font-size:14px}
+.cond th{width:9em}
+.cond td.b{width:1%;white-space:nowrap}
+@media(max-width:600px){.cond th{width:6.5em;white-space:normal;font-size:13px}.cond td{font-size:13px}}
+.gh{font-weight:700;font-size:14px;margin:14px 0 6px}
+.gh:first-child{margin-top:0}
+.tabs .pdfb{margin-left:auto;border-radius:999px}
+/* PDF用（画面の外で組み立てる。ダークモードやスマホの幅でも、いつも同じ明るい見た目にする） */
+#pdfwork{position:absolute;left:-20000px;top:0;color-scheme:light;--bg:#f4f2ee;--card:#fff;--ink:#1d1b22;--mute:#5f5b66;--line:#c9c4ba;--acc:#5a3fc0;--accbg:#efebfb;--on:#fff;--sub:#1f7a6c;--warn:#a3341a}
+#pdfwork .pp{width:1047px;background:#fff;color:#1d1b22;padding:0;font:14px/1.5 "Noto Sans JP",system-ui,sans-serif}
+#pdfwork .ph{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #1d1b22;padding-bottom:4px;margin-bottom:6px}
+#pdfwork .ph b{font-size:20px}
+#pdfwork .ph span{font-size:12px;color:#5f5b66}
+#pdfwork .pc{font-size:13px;margin:0 0 4px}
+#pdfwork .pf{font-size:11px;color:#5f5b66;margin:6px 0 0}
+#pdfwork .legend{margin:4px 0 6px}
+#pdfwork .cal div{min-height:84px;font-size:12px;padding:3px}
+#pdfwork .cal .h{min-height:0;padding:2px}
+#pdfwork .sm{font-size:11px}
+#pdfwork table{font-size:12px;line-height:1.35}
+#pdfwork th,#pdfwork td{padding:3px 6px}
+#pdfwork .warn{font-size:12px;margin:3px 0;padding:4px 10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;z-index:9}
+</style>
+<p class="foot">試験日・発表・締切は各大学の2027年度入試要項から作っています。出願の前には必ず各大学の要項で確かめてください。「受けられる科目」の判定は、要項の科目の書き方から機械的に読み取った目安です。チャレンジ群・第一志望群・第２志望群・おさえ群は、予備校の偏差値ランク（A〜O）で第一志望の学科と比べた目安です（第一志望と同じランクと上下1段＝第一志望群、2段以上上＝チャレンジ群、第一志望群の下から3段＝第２志望群、それより下＝おさえ群）。合格の見込みを示すものではありません。</p>
+<p class="note">このアプリは氏名や連絡先を取得しません。改善のためにGoogleアナリティクス（Cookieを使います）を利用し、画面の操作、第一志望に選んだ大学名、端末やブラウザの情報などをGoogle LLCに送信します。自分で入力した大学名などの文字は送りません。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用について</a></p>
+</main>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+// 利用状況の記録。大学名は一覧から選んだ第一志望だけを送り、自分で入力した文字は送らない
+const track=(name,p)=>{if(window.gtag)gtag('event',name,p)};
+let lastStep='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SUBJ=[[0,'英語・外国語'],[1,'国語'],[2,'数学（Ⅰ・Ⅱ・A・B・C）'],[3,'数学Ⅲまで'],[4,'物理'],[5,'化学'],[6,'生物'],[7,'地学'],[8,'日本史'],[9,'世界史'],[10,'地理'],[11,'公共・政経・倫理'],[12,'情報']];
+const KIND=['一般','共テ併用','共テ利用'];
+const TIER=['チャレンジ群','第一志望群','第２志望群','おさえ群'];
+const WD='日月火水木金土';
+const SHORT={'慶應義塾大学':'慶應','国際基督教大学':'ICU','東京理科大学':'理科大','芝浦工業大学':'芝浦工大','千葉工業大学':'千葉工大','東京電機大学':'電機大','東京都市大学':'都市大','明治学院大学':'明学','青山学院大学':'青学','日本女子大学':'日本女子','東京女子大学':'東京女子','昭和女子大学':'昭和女子','大東文化大学':'大東文化'};
+let U,S,D,M,C,byDept={};
+let st={custom:[],cf:false,cfd:{k:0},flt:{pre:false,wait:false},edit:null,ret:null,after:null,view:'s1',subj:[],first:null,entries:[],picks:[],dept:null,adding:false,open:null,month:2,u:'',f:'',g:''};
+
+const sh=u=>SHORT[u]||u.replace(/大学$|大學$/,'');
+// カレンダー用に方式名を短くする（「一般選抜」「入学試験」などを省き、「共通テスト利用」を「共テ」にする）
+function shortM(n){
+  let s=n.replace(/（/g,'(').replace(/）/g,')').replace(/【/g,'(').replace(/】/g,')').replace(/　/g,' ');
+  s=s.replace(/一般選抜|一般入試|一般入学試験|入学試験|入試/g,'').replace(/大学入学共通テスト|共通テスト/g,'共テ').replace(/利用/g,'').replace(/選抜/g,'').replace(/方式\)/g,')');
+  s=s.replace(/^一般\s*/,'').replace(/^[・：:\s]+/,'').trim();
+  if(s[0]=='('){const c=s.indexOf(')');if(c>0)s=(s.slice(1,c)+' '+s.slice(c+1)).trim()}
+  s=s.replace(/共テ\s+共テ/,'共テ').replace(/\s+/g,' ').trim();
+  return s||'一般';
+}
+const md=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return`${m}/${d}(${WD[new Date(y,m-1,d).getDay()]})`};
+const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const rk=r=>r?r.charCodeAt(0)-65:null;
+const dept=i=>({u:S[D[i][0]],f:S[D[i][1]],g:S[D[i][2]],c:C[D[i][3]]});
+const mt=i=>{const a=M[i];return{i,d:a[0],n:S[a[1]],k:a[2],r:a[3],fl:a[4],sl:a[5],sj:a[6].map(x=>S[x]),src:S[a[7]],ds:a[8]}};
+const umask=()=>st.subj.reduce((m,b)=>m|1<<b,0)|(st.subj.includes(3)?4:0);
+
+// 科目の枠に、選んだ科目を1つずつ割り当てられるか（数学は2枠まで。共通テストと個別試験は別々に数える）
+function can(sl,um){
+  if(!sl.length)return true;
+  const o=[...sl].sort((a,b)=>pc(a&um)-pc(b&um));const used={};
+  const go=i=>{if(i==o.length)return true;const m=o[i]&um,g=o[i]>>13;
+    for(let b=0;b<13;b++){if(!(m>>b&1))continue;const k=(b==3?2:b)+g*16,cap=(b==2||b==3)?2:1;if((used[k]||0)>=cap)continue;used[k]=(used[k]||0)+1;if(go(i+1))return true;used[k]--}
+    return false};
+  return go(0);
+}
+const pc=x=>{let n=0;while(x){n+=x&1;x>>=1}return n};
+
+// 合言葉で入試データ（data.enc）を開く
+const PKEY='heigan-pass';
+async function decrypt(buf,pw){
+  const b=new Uint8Array(buf);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28));
+  return new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+}
+function open_(j){
+  ({U,S,D,M,C}=j);
+  M.forEach((a,i)=>(byDept[a[0]]=byDept[a[0]]||[]).push(i));
+  $('#load').remove();restore();show();
+}
+async function load(){
+  const r=await fetch('data.enc',{cache:'no-cache'});if(!r.ok)throw new Error(r.status);
+  const buf=await r.arrayBuffer();
+  let saved;try{saved=localStorage.getItem(PKEY)}catch(e){}
+  if(saved){
+    try{return open_(await decrypt(buf,saved))}
+    catch(e){if(e.name!='OperationError')throw e;try{localStorage.removeItem(PKEY)}catch(_){}}
+  }
+  $('#load').innerHTML=`<form class="card" id="gate" style="max-width:420px;margin:0 auto;text-align:left;color:var(--ink)">
+    <label for="pw" style="display:block;font-weight:700;margin-bottom:8px">合言葉を入力してください</label>
+    <input id="pw" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required style="box-sizing:border-box;width:100%;min-height:46px;padding:10px 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-bottom:10px">
+    <label style="display:block;font-size:14px;margin-bottom:12px"><input type="checkbox" id="keep" checked> この端末では次回から入力を省く</label>
+    <button class="btn" style="width:100%">開く</button>
+    <p id="msg" role="alert" style="font-size:14px;margin:10px 0 0">合言葉は、noteの記事の有料部分に記載しています。</p></form>`;
+  $('#gate').onsubmit=async ev=>{
+    ev.preventDefault();
+    const pw=$('#pw').value.normalize('NFKC').trim().toLowerCase(),btn=$('#gate button');
+    btn.disabled=true;btn.textContent='確認しています…';
+    let j;
+    try{j=await decrypt(buf,pw)}
+    catch(e){btn.disabled=false;btn.textContent='開く';$('#msg').textContent=e.name=='OperationError'?'合言葉が違います。もう一度確認してください。':'この端末では開けませんでした。ブラウザを最新版にしてお試しください。';return}
+    if($('#keep').checked)try{localStorage.setItem(PKEY,pw)}catch(e){}
+    open_(j);
+  };
+}
+
+// 保存と復元（キーで照合）
+const ekey=e=>{const m=mt(e.m),d=dept(m.d);return[d.u,d.f,d.g,m.n,m.ds[e.x][0]||m.ds[e.x][1]].join('|')};
+function save(){try{localStorage.setItem('heigan-cal-v2',JSON.stringify({custom:st.custom,flt:st.flt,subj:st.subj,picks:st.picks,first:st.first==null?null:[dept(st.first).u,dept(st.first).f,dept(st.first).g].join('|'),entries:st.entries.map(ekey)}))}catch(e){}}
+function restore(){
+  let v;try{v=JSON.parse(localStorage.getItem('heigan-cal-v2')||'null')}catch(e){}
+  if(!v)return;
+  st.subj=v.subj||[];st.custom=Array.isArray(v.custom)?v.custom:[];if(v.flt)st.flt={pre:!!v.flt.pre,wait:!!v.flt.wait};st.picks=(v.picks||[]).filter(u=>U.includes(u));
+  const dk={};D.forEach((_,i)=>{const d=dept(i);dk[[d.u,d.f,d.g].join('|')]=i});
+  if(v.first&&dk[v.first]!=null)st.first=dk[v.first];
+  const ek={};M.forEach((a,i)=>a[8].forEach((_,x)=>{ek[ekey({m:i,x})]={m:i,x}}));
+  st.entries=(v.entries||[]).map(k=>ek[k]).filter(Boolean);
+  if(st.first!=null&&st.entries.length)st.view='s3';
+}
+
+function go(v){st.view=v;st.open=null;st.condOpen=false;show();window.scrollTo({top:0})}
+const reset=()=>{st.edit=null;st.adding=false;st.u=st.f=st.g=''};
+function nav(){
+  const showCond=st.view!='s1';
+  $('#nav').innerHTML=`<button class="btn" id="nvTop">最初に戻る</button>${st.view=='s3'?'':'<button class="btn" id="nvCal">マイカレンダーに戻る</button>'}<button class="btn clr" id="nvClr">全部クリア</button>`;
+  $('#cw').innerHTML=showCond?condCard():'';
+  if(showCond)bindCond();
+  $('#nvTop').onclick=()=>{reset();go('s1')};
+  // 全部クリア：第一志望・受験科目・興味のある大学・カレンダーをすべて消す（2回押しで実行）
+  $('#nvClr').onclick=()=>{const b=$('#nvClr');
+    if(!b.dataset.c){b.dataset.c=1;b.textContent='もう一度押すと全部消えます';clearTimeout(nav.t);nav.t=setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='全部クリア'}},4000);return}
+    st.entries=[];st.custom=[];st.cf=false;st.cfd={k:0};st.first=null;st.subj=[];st.picks=[];st.month=2;st.flt={pre:false,wait:false};reset();
+    try{localStorage.removeItem('heigan-cal-v2')}catch(e){}
+    go('s1');toast('全部クリアしました')};
+  if($('#nvCal'))$('#nvCal').onclick=()=>{reset();go('s3')};
+}
+// 条件一覧（どの条件もここから変更できる）
+function condCard(){
+  const fd=st.first!=null?dept(st.first):null;
+  const fm=st.entries.filter(e=>M[e.m][0]===st.first).map(e=>{const m=mt(e.m),d=m.ds[e.x];return`${m.n}（${m.k==2?'共テ利用':d[0]?md(d[0]):'試験日なし'}）`});
+  const R=[['A','第一志望',fd?`${fd.u} ${fd.f} ${fd.g}`:'未選択','first'],
+    ['B','第一志望の受験方式',fm.join('、')||'未選択','fm'],
+    ['C','受験科目',subjText(),'subj'],
+    ['D','興味のある大学',st.picks.join('・')||'未選択','picks']];
+  return`<details class="cond" id="cond" ${st.condOpen?'open':''}><summary class="btn">条件を変更</summary><table><tbody>${R.map(([k,l,v,e])=>`<tr><th>${k} ${l}</th><td>${esc(v)}</td><td class="b"><button class="btn sm" data-ed="${e}" ${e=='fm'&&!fd?'disabled':''}>変更</button></td></tr>`).join('')}</tbody></table></details>`;
+}
+function bindCond(){
+  const c=$('#cond');if(c)c.ontoggle=()=>{st.condOpen=c.open};
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const e=b.dataset.ed;st.ret=st.view;st.adding=false;st.u=st.f=st.g='';
+    if(e=='first'){st.edit='first';go('s1')}
+    else if(e=='subj'){st.edit='subj';go('s1')}
+    else if(e=='fm'){st.edit='fm';st.dept=st.first;go('s2')}
+    else{st.edit=null;go('s4')}});
+}
+const backTo=()=>{const r=st.ret||'s3';st.edit=null;st.ret=null;if(st.after){st.after();st.after=null}go(r)};
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+
+function show(){
+  const L=[['s1','第一志望・科目'],['s2','受験方式'],['s3','マイカレンダー'],['s4','併願校を検討'],['s5','学部を選ぶ']];
+  $('#steps').innerHTML=L.map(([k,l],i)=>k==st.view?`<b>${i+1}. ${l}</b>`:`<span>${i+1}. ${l}</span>`).join('');
+  const step=L.findIndex(x=>x[0]==st.view)+1+'_'+L.find(x=>x[0]==st.view)[1]+(st.adding?'（併願追加）':'');
+  if(lastStep!==step){lastStep=step;track('view_step',{step_name:step})}
+  nav();({s1,s2,s3,s4,s5})[st.view]();
+}
+
+/* ---------- 1画面目 ---------- */
+// 大学群（一般によく使われるまとまり。並び順は難易度の高い群から）
+const GROUPS=[['早慶上理ICU',['早稲田大学','慶應義塾大学','上智大学','東京理科大学','国際基督教大学']],
+ ['GMARCH',['学習院大学','明治大学','青山学院大学','立教大学','中央大学','法政大学']],
+ ['成成明学獨國武',['成蹊大学','成城大学','明治学院大学','獨協大学','國學院大學','武蔵大学']],
+ ['日東駒専',['日本大学','東洋大学','駒澤大学','専修大学']],
+ ['大東亜帝国',['大東文化大学','東海大学','亜細亜大学','帝京大学','国士舘大学']],
+ ['理工系（四工大・千葉工大）',['芝浦工業大学','東京電機大学','東京都市大学','工学院大学','千葉工業大学']],
+ ['女子大',['津田塾大学','東京女子大学','日本女子大学','昭和女子大学']],
+ ['そのほか',['神奈川大学']]];
+const groups=()=>{const seen=new Set(GROUPS.flatMap(g=>g[1]));const rest=U.filter(u=>!seen.has(u));return GROUPS.map(([n,L])=>[n,L.filter(u=>U.includes(u)).concat(n=='そのほか'?rest:[])]).filter(g=>g[1].length)};
+function s1(){
+  if(st.edit=='subj'){
+    $('#view').innerHTML=`<button class="back" id="bk">← 変更せずに戻る</button><h2>受験科目を変更する</h2>${subjCard()}<div class="row"><button class="btn go" id="ok" ${st.subj.length?'':'disabled'}>この科目で決定</button></div>`;
+    bindSubj(s1);$('#bk').onclick=backTo;$('#ok').onclick=()=>{save();backTo()};return;
+  }
+  const add=st.adding,ef=st.edit=='first';
+  if(!st.u){const d=add?null:(st.first!=null?dept(st.first):null);st.u=d?.u||'';st.f=d?.f||'';st.g=d?.g||''}
+  let h=add?`<h2>その他の併願校を入れる</h2><p class="note">大学・学部・学科を選ぶと、次の画面で受験方式を選べます。</p>`:ef?`<button class="back" id="bk">← 変更せずに戻る</button><h2>第一志望を変更する</h2><p class="note">学科を選ぶと、次の画面で受験方式を選べます。いまの第一志望の方式はカレンダーに残ります（不要なら一覧から外してください）。</p>`:'';
+  h+=`<div class="card"><div class="qh"><i>1</i>${add?'併願校':'第一志望'}</div>
+  <select id="su" aria-label="大学"><option value="">大学を選ぶ</option>${groups().map(([n,L])=>`<optgroup label="${esc(n)}">${L.map(u=>`<option ${u==st.u?'selected':''}>${esc(u)}</option>`).join('')}</optgroup>`).join('')}</select>
+  <select id="sf" aria-label="学部" ${st.u?'':'disabled'}><option value="">学部を選ぶ</option>${facs(st.u).map(f=>`<option ${f==st.f?'selected':''}>${esc(f)}</option>`).join('')}</select>
+  <select id="sg" aria-label="学科" ${st.f?'':'disabled'}><option value="">学科を選ぶ</option>${gs(st.u,st.f).map(g=>`<option ${g==st.g?'selected':''}>${esc(g)}</option>`).join('')}</select></div>`;
+  if(!add&&!ef)h+=subjCard();
+  else h+=`<p class="note">受験科目：${esc(subjText())}（<button class="back" id="chs">変更する</button>）</p>`;
+  h+=`<div class="row"><button class="btn go" id="nx" ${deptSel()==null||(!add&&!ef&&!st.subj.length)?'disabled':''}>受験方式を選ぶ →</button></div>`;
+  $('#view').innerHTML=h;
+  $('#su').onchange=e=>{st.u=e.target.value;st.f=st.g='';s1()};
+  $('#sf').onchange=e=>{st.f=e.target.value;st.g='';const L=gs(st.u,st.f);if(L.length==1)st.g=L[0];s1()};
+  $('#sg').onchange=e=>{st.g=e.target.value;s1()};
+  if(!add&&!ef)bindSubj(s1);
+  if($('#bk'))$('#bk').onclick=backTo;
+  if($('#chs'))$('#chs').onclick=()=>{const pe=st.edit,pr=st.ret;st.edit='subj';st.ret='s1';st.after=()=>{st.edit=pe;st.ret=pr};s1()};
+  $('#nx').onclick=()=>{st.dept=deptSel();go('s2')};
+}
+const facs=u=>[...new Set(D.filter(d=>S[d[0]]==u).map(d=>S[d[1]]))];
+const gs=(u,f)=>D.filter(d=>S[d[0]]==u&&S[d[1]]==f).map(d=>S[d[2]]);
+const deptSel=()=>{const i=D.findIndex(d=>S[d[0]]==st.u&&S[d[1]]==st.f&&S[d[2]]==st.g);return i<0?null:i};
+const subjText=()=>SUBJ.filter(([b])=>st.subj.includes(b)).map(x=>x[1]).join('・')||'未選択';
+function subjCard(){
+  const has=b=>st.subj.includes(b);
+  let hint='';
+  if(has(0)&&has(1)&&!has(8)&&!has(9)&&!has(10)&&!has(11)&&!has(2)&&!has(4)&&!has(5)&&!has(6))hint='地歴・公民（または数学）の科目も選んでください。';
+  if(has(3)&&!has(4)&&!has(5)&&!has(6)&&!has(7))hint='理科の科目も選んでください。';
+  return`<div class="card"><div class="qh"><i>2</i>一般選抜で受験できる科目</div>
+  <div class="chips"><button class="chip pre" data-pre="b">文系3教科（英・国・地歴）</button><button class="chip pre" data-pre="r">理系3教科（英・数Ⅲ・理）</button><button class="chip pre" data-pre="c">クリア</button></div>
+  <div class="chips">${SUBJ.map(([b,l])=>`<button class="chip" data-b="${b}" aria-pressed="${has(b)}">${l}</button>`).join('')}</div>
+  ${hint?`<p class="hint">${hint}</p>`:''}<p class="note">受けるつもりの科目をすべて選びます。共通テストを使う方式も、この科目で受けられるかを目安として判定します。</p></div>`;
+}
+function bindSubj(re){
+  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const v=+b.dataset.b;const s=new Set(st.subj);if(s.has(v)){s.delete(v);if(v==2)s.delete(3)}else{s.add(v);if(v==3)s.add(2)}st.subj=[...s];save();re()});
+  document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p=b.dataset.pre,s=new Set(st.subj);if(p=='c')s.clear();if(p=='b'){s.add(0);s.add(1)}if(p=='r'){s.add(0);s.add(2);s.add(3)}st.subj=[...s];save();re()});
+}
+
+/* ---------- 方式の選択（2画面目と5画面目で共通） ---------- */
+// 第一志望の基準日：試験日はいちばん早い日、合格発表はいちばん遅い日（選んだ第一志望の方式から）
+function ref(){
+  const E=st.entries.filter(e=>M[e.m][0]===st.first).map(e=>M[e.m][8][e.x]);
+  const ex=E.map(d=>d[0]).filter(Boolean).sort()[0]||null;
+  const rs=E.map(d=>d[1]).filter(Boolean).sort().at(-1)||null;
+  return{ex,rs};
+}
+// 練習：第一志望の試験日より前に大学での試験がある（共テ利用は対象外）
+const isPre=(m,d,R)=>!!(R.ex&&m.k!=2&&d[0]&&d[0]<R.ex);
+// 発表を待てる：最初の納入締切（入学金〆、なければ手続最終）が第一志望の合格発表より後
+const isWait=(m,d,R)=>{const due=d[2]||d[3];return!!(R.rs&&due&&due>R.rs)};
+const pass=(m,d,R,F)=>(!F.pre||isPre(m,d,R))&&(!F.wait||isWait(m,d,R));
+function optRows(di,F){
+  const um=umask(),rows=[];
+  const R=ref(),useF=F&&(F.pre||F.wait),showT=di!==st.first&&(R.ex||R.rs);
+  for(const i of byDept[di]||[]){const m=mt(i);m.ds.forEach((d,x)=>rows.push({m,x,d,ok:can(m.sl,um),hit:!useF||pass(m,d,R,F)}))}
+  rows.sort((a,b)=>(b.hit-a.hit)||(b.ok-a.ok)||(a.m.k==2)-(b.m.k==2)||((a.d[0]||a.d[1])<(b.d[0]||b.d[1])?-1:1));
+  const on=new Set(st.entries.filter(e=>M[e.m][0]==di).map(e=>e.m+':'+e.x));
+  const other=st.entries.filter(e=>M[e.m][0]!=di);
+  return rows.map(o=>{
+    const{m,x,d}=o,id=m.i+':'+x,c=on.has(id);
+    const clash=d[0]?other.filter(e=>mt(e.m).ds[e.x][0]==d[0]).map(e=>sh(dept(M[e.m][0]).u)).concat(st.custom.filter(c=>c.ex==d[0]).map(c=>sh(c.u))):[];
+    const extra=d[5]&&d[5].includes('（')?d[5].slice(d[5].indexOf('（')):'';
+    const fl=[m.fl&1?'英語の外部試験スコアを使う方式':'',m.fl&2?'実技・専門試験などがある方式':'',m.fl&4?'ほかの方式の得点を使う方式':''].filter(Boolean);
+    const tg2=showT?(isPre(m,d,R)?'<span class="tg ok">練習に使える</span>':'')+(isWait(m,d,R)?'<span class="tg ok">第一志望の発表を待てる</span>':''):'';
+    return`<label class="opt${c?' on':''}${o.ok?'':' ng'}${o.hit?'':' off'}"><span class="dt">${m.k==2?'共テ':d[0]?md(d[0]):'—'}</span>
+    <span><span class="mn">${esc(m.n)}</span><span class="tg">${KIND[m.k]}</span>${di!==st.first&&!(st.view=='s2'&&!st.adding)?tierTag(rk(m.r)):''}${tg2}${o.ok?'':'<span class="tg ng">選んだ科目では受けられない可能性</span>'}${o.hit?'':'<span class="tg ng">絞り込みの条件に合わない</span>'}
+    <span class="sub" style="display:block">${m.k==2?`出願締切 ${md(d[4])}・`:''}発表 ${md(d[1])}・${d[2]&&d[2]!=d[3]?`入学金〆 ${md(d[2])}・`:''}手続最終 ${md(d[3])}${m.k==2?'':`・出願締切 ${md(d[4])}`}</span>
+    ${m.k!=2&&!d[0]?'<span class="sub" style="display:block">マスタに試験日の記載がありません（カレンダーには発表・締切だけが入ります）</span>':''}
+    ${extra?`<span class="sub" style="display:block">${esc(extra)}</span>`:''}
+    ${fl.map(t=>`<span class="sub" style="display:block">${t}</span>`).join('')}
+    ${clash.length?`<span class="cf" style="display:block">同じ日に${esc(clash.join('・'))}の試験があります</span>`:''}
+    <details class="sj"><summary>科目を見る</summary>${m.sj.map(esc).join('<br>')||'記載なし'}<br>出典：${esc(m.src)}</details></span>
+    <input type="checkbox" data-o="${id}" ${c?'checked':''} aria-label="${esc(m.n)} ${esc(md(d[0]))}"></label>`}).join('')||'<p class="note">この学科の一般入試のデータがありません。</p>';
+}
+function bindOpts(root){root.querySelectorAll('[data-o]').forEach(c=>c.onchange=()=>c.closest('.opt').classList.toggle('on',c.checked))}
+function commit(di,root){
+  const sel=[...root.querySelectorAll('[data-o]:checked')].map(c=>{const[m,x]=c.dataset.o.split(':').map(Number);return{m,x}});
+  st.entries=st.entries.filter(e=>M[e.m][0]!=di).concat(sel);
+  save();return sel.length;
+}
+
+/* ---------- 2画面目 ---------- */
+function s2(){
+  const di=st.dept,d=dept(di),isF=!st.adding;
+  $('#view').innerHTML=`<button class="back" id="bk">← 戻る</button>
+  <div class="box"><div class="bt">${isF?'A　第一志望の受験方式':'併願校の受験方式'}　${esc(d.u)} ${esc(d.g)}</div>
+  <p class="note">${esc(d.f)}　受験する方式・日程をすべて選んでください（複数可）。選んだ試験日と合格発表日がカレンダーに入ります。</p>
+  <div id="ol">${optRows(di)}</div></div>
+  <div class="row"><button class="btn go" id="ok">マイカレンダーに入れる</button></div>`;
+  bindOpts($('#ol'));
+  $('#bk').onclick=()=>st.edit=='fm'?backTo():go('s1');
+  $('#ok').onclick=()=>{const n=commit(di,$('#ol'));if(isF){st.first=di;if(n)track('first_choice',{university:dept(di).u})}const r=st.edit?(st.ret||'s3'):'s3';st.adding=false;st.u='';st.edit=null;st.ret=null;save();go(r);toast(n?`${n}件をカレンダーに入れました`:'選んだ方式はありません')};
+}
+
+/* ---------- 3画面目 ---------- */
+function items(){
+  const C2=st.custom.map((c,i)=>({c:i,m:{n:c.n,k:c.k},d:[c.ex||'',c.rs||'',c.f1||'',c.ff||'',c.ad||'',''],dp:{u:c.u,f:'',g:c.gk||''},f:false}));
+  return st.entries.map(e=>{const m=mt(e.m);return{e,m,d:m.ds[e.x],dp:dept(m.d),f:m.d==st.first}}).concat(C2).sort((a,b)=>((a.d[0]||a.d[4])<(b.d[0]||b.d[4])?-1:1));
+}
+// 月のカレンダー（画面とPDFで同じものを使う）
+function calHTML(I,m){
+  const ev={};const put=(k,h)=>{if(k)(ev[k]=ev[k]||[]).push(h)};
+  for(const x of I){const n=esc(sh(x.dp.u)),dp=esc((x.dp.f+' '+x.dp.g).trim()),ms=esc(x.c!=null?x.m.n:shortM(x.m.n)),g=esc(x.dp.g);
+    if(x.m.k==2){put(x.d[4],`<span class="ev k">${n} 共テ出願〆<span class="dp">${dp}</span><span class="ms">${ms}</span></span>`)}
+    else put(x.d[0],`<span class="ev${x.f?' f':''}${x.c!=null?' c':''}">${n}<span class="dp">${dp}</span><span class="ms">${ms}</span></span>`);
+    put(x.d[1],`<span class="sm r">${n} ${g} 発表</span>`);
+    if(x.d[2]&&x.d[2]!=x.d[3])put(x.d[2],`<span class="sm p">${n} ${g} 入学金〆</span>`);
+    put(x.d[3],`<span class="sm p">${n} ${g} 手続〆</span>`)}
+  const first=new Date(2027,m-1,1).getDay(),days=new Date(2027,m,0).getDate();
+  let cal=`<div class="cal">${[...WD].map((w,i)=>`<div class="h${i==0?' su':i==6?' sa':''}">${w}</div>`).join('')}`;
+  for(let i=0;i<first;i++)cal+='<div class="o"></div>';
+  for(let d=1;d<=days;d++){const k=`2027-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,w=new Date(2027,m-1,d).getDay();cal+=`<div class="${w==0?'su':w==6?'sa':''}"><span class="n">${d}</span>${(ev[k]||[]).join('')}</div>`}
+  return cal+'</div>';
+}
+const LEGEND=`<div class="legend"><span><span class="ev f">第一志望</span>試験日</span><span><span class="ev">併願校</span>試験日</span><span><span class="ev k">共テ利用</span>出願締切</span><span><span class="ev c">自分で追加</span>試験日</span><span>発表・入学金〆・手続〆は小さな文字</span></div>`;
+// 注意（画面とPDFで同じものを使う）
+function warnList(I){
+  const W=[];const ex=I.filter(x=>x.m.k!=2&&x.d[0]);
+  const byDay={};ex.forEach(x=>(byDay[x.d[0]]=byDay[x.d[0]]||[]).push(sh(x.dp.u)));
+  for(const[k,v]of Object.entries(byDay))if(v.length>1)W.push(`${md(k)}に試験が${v.length}つ入っています（${esc(v.join('・'))}）。同じ日に受けられるのは1つです。`);
+  const ds=[...new Set(ex.map(x=>dn(x.d[0])))].sort((a,b)=>a-b);let run=1;for(let i=1;i<ds.length;i++){run=ds[i]-ds[i-1]==1?run+1:1;if(run==4){W.push('4日以上続けて試験が入っている期間があります。続けて受けるのは3日までにしましょう。');break}}
+  if(st.first!=null&&!I.some(x=>x.f))W.push('第一志望の受験方式がまだ入っていません。');
+  return W;
+}
+function s3(){
+  const I=items(),m=st.month,W=warnList(I),cal=calHTML(I,m);
+  const rows=I.map((x,ix)=>`<tr><td>${x.f?'<span class="tg fc" style="margin:0">第一志望</span><br>':''}${x.c!=null?'<span class="tg" style="margin:0">自分で追加</span><br>':''}${esc(x.dp.u)}<br>${esc(x.dp.f)} ${esc(x.dp.g)}</td><td>${esc(x.m.n)}<span class="tg">${KIND[x.m.k]}</span></td><td>${x.m.k==2||!x.d[0]?'—':md(x.d[0])}</td><td>${md(x.d[1])}</td><td>${x.d[2]&&x.d[2]!=x.d[3]?md(x.d[2]):'—'}</td><td>${md(x.d[3])}</td><td>${md(x.d[4])}</td><td>${x.c!=null?`<button class="btn sm" data-rc="${x.c}">外す</button>`:`<button class="btn sm" data-rm="${st.entries.indexOf(x.e)}">外す</button>`}</td></tr>`).join('');
+  $('#view').innerHTML=`<h2>マイカレンダー</h2>
+  ${W.map(w=>`<div class="warn">${w}</div>`).join('')}
+  <div class="tabs">${[1,2,3].map(x=>`<button data-mo="${x}" aria-pressed="${x==m}">${x}月</button>`).join('')}<button class="btn sm pdfb" id="pdf" ${I.length?'':'disabled'}>PDFでダウンロード</button></div>
+  ${LEGEND}
+  ${cal}
+  <div class="big"><button class="btn go" id="add">決まっている受験校を入力</button><button class="btn go or" id="cons">併願校を検討する</button></div>
+  <h3>入っている受験（${I.length}件）</h3>
+  ${I.length?`<div class="scroll"><table class="stack"><thead><tr><th>大学・学部・学科</th><th>方式</th><th>試験日</th><th>発表</th><th>入学金〆</th><th>手続最終</th><th>出願締切</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="note">まだ入っていません。</p>'}
+  ${st.cf?customForm():'<div class="row"><button class="btn" id="cfo">＋ 36大学以外の受験を自分で追加する</button></div>'}`;
+  document.querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{st.month=+b.dataset.mo;s3()});
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{st.entries.splice(+b.dataset.rm,1);save();show()});
+  document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{st.custom.splice(+b.dataset.rc,1);save();show()});
+  if($('#cfo'))$('#cfo').onclick=()=>{st.cf=true;s3();$('#cf').scrollIntoView({block:'start',behavior:'smooth'})};
+  if($('#cf'))bindCustom();
+  $('#add').onclick=()=>{track('tap_add_school');st.adding=true;st.edit=null;st.u=st.f=st.g='';go('s1')};
+  $('#cons').onclick=()=>{track('tap_consider');go('s4')};
+  $('#pdf').onclick=makePDF;
+}
+
+/* ---------- PDFでダウンロード ---------- */
+// A4横。1〜3月のカレンダーを1枚ずつ、そのあとに受験の一覧。PDFの道具（lib/）は押したときだけ読み込む
+const PH=718; // 1ページの中身の高さ（px。幅は1047px）。A4横の余白10mmを除いた277×190mmと同じ比率
+const loadJS=src=>new Promise((ok,ng)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ng(new Error('load '+src));document.head.appendChild(s)});
+const ymd=d=>`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+async function makePDF(){
+  const b=$('#pdf');if(!b||b.disabled)return;
+  b.disabled=true;b.textContent='PDFを作っています…';
+  const wk=document.createElement('div');wk.id='pdfwork';document.body.appendChild(wk);
+  try{
+    await Promise.all([loadJS('lib/jspdf.umd.min.js'),loadJS('lib/html2canvas.min.js')]);
+    const I=items(),W=warnList(I),today=new Date();
+    const fd=st.first!=null?dept(st.first):null;
+    const head=(t,cond)=>`<div class="ph"><b>${t}</b><span>併願絞り込みナビ　作成日 ${ymd(today)}</span></div>`+
+      (cond?`<p class="pc">第一志望：${esc(fd?`${fd.u} ${fd.f} ${fd.g}`:'未選択')}　／　受験科目：${esc(subjText())}</p>`:'');
+    const foot='<p class="pf">試験日・発表・締切は各大学の2027年度入試要項から作っています。出願の前には必ず各大学の要項で確かめてください。</p>';
+    const pages=[];
+    // カレンダー（1〜3月）
+    [1,2,3].forEach((m,i)=>pages.push(`${head(`マイカレンダー　2027年${m}月`,i==0)}${LEGEND}${calHTML(I,m)}${foot}`));
+    // 受験の一覧（入りきらないときはページを分ける）
+    const th='<thead><tr><th>大学・学部・学科</th><th>方式</th><th>試験日</th><th>発表</th><th>入学金〆</th><th>手続最終</th><th>出願締切</th></tr></thead>';
+    const tr=I.map(x=>`<tr><td>${x.f?'<span class="tg fc" style="margin:0">第一志望</span> ':''}${x.c!=null?'<span class="tg" style="margin:0">自分で追加</span> ':''}${esc(x.dp.u)}<br>${esc(x.dp.f)} ${esc(x.dp.g)}</td><td>${esc(x.m.n)}<span class="tg">${KIND[x.m.k]}</span></td><td>${x.m.k==2||!x.d[0]?'—':md(x.d[0])}</td><td>${md(x.d[1])}</td><td>${x.d[2]&&x.d[2]!=x.d[3]?md(x.d[2]):'—'}</td><td>${md(x.d[3])}</td><td>${md(x.d[4])}</td></tr>`);
+    let k=0,n=0;
+    while(k<tr.length){
+      const top=head(`入っている受験（${I.length}件）${n?'　つづき':''}`,false)+(n==0?W.map(w=>`<div class="warn">${w}</div>`).join(''):'');
+      wk.innerHTML=`<div class="pp">${top}<table>${th}<tbody></tbody></table>${foot}</div>`;
+      const pp=wk.firstChild,tb=pp.querySelector('tbody');let c=0;
+      while(k<tr.length){tb.insertAdjacentHTML('beforeend',tr[k]);if(pp.offsetHeight>PH&&c>0){tb.lastChild.remove();break}k++;c++}
+      pages.push(pp.innerHTML);n++;
+    }
+    // 1ページずつ画像にしてPDFに貼る
+    const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    for(let i=0;i<pages.length;i++){
+      wk.innerHTML=`<div class="pp">${pages[i]}</div>`;
+      if(document.fonts)await document.fonts.ready;
+      const cv=await window.html2canvas(wk.firstChild,{scale:2,backgroundColor:'#ffffff',logging:false});
+      const r=Math.min(277/cv.width,190/cv.height),w=cv.width*r,h=cv.height*r;
+      if(i)pdf.addPage();
+      pdf.addImage(cv.toDataURL('image/jpeg',0.85),'JPEG',10+(277-w)/2,10,w,h);
+      pdf.setFontSize(8);pdf.setTextColor(120);pdf.text(`${i+1} / ${pages.length}`,287,205,{align:'right'});
+    }
+    const p2=n=>String(n).padStart(2,'0');
+    pdf.save(`heigan-calendar_${today.getFullYear()}${p2(today.getMonth()+1)}${p2(today.getDate())}.pdf`);
+    track('download_pdf',{items:I.length});
+    toast('PDFをダウンロードしました');
+  }catch(e){
+    console.error(e);toast('PDFを作れませんでした。時間をおいてもう一度お試しください。');
+  }finally{
+    wk.remove();if(b.isConnected){b.disabled=false;b.textContent='PDFでダウンロード'}
+  }
+}
+
+/* ---------- 36大学以外の受験を自分で追加 ---------- */
+const CF=[['u','大学名','text',1,'例：〇〇大学'],['gk','学部・学科','text',0,'例：経済学部 経済学科'],['n','方式','text',1,'例：一般選抜 A日程（3教科型）'],
+ ['ad','出願締切','date',0],['ex','試験日','date',1],['rs','合格発表日','date',1],['f1','入学金の締切','date',0],['ff','手続の最終締切','date',1]];
+function customForm(){
+  const v=st.cfd,kt=v.k==2;
+  const need=(k,r)=>k=='ex'?!kt:k=='ad'?kt:r;
+  return`<div class="card" id="cf" style="margin-top:14px"><div class="qh">36大学以外の受験を自分で追加する</div>
+  <p class="note">大学の入試要項を見ながら、方式から日程まで順に入れてください。<span class="req">必須</span>の項目が入ると追加できます。</p>
+  <div class="fm">
+  <label>受験の形<span class="req">必須</span><span class="seg2"><button type="button" class="chip" data-k="0" aria-pressed="${!kt}">大学で試験がある</button><button type="button" class="chip" data-k="2" aria-pressed="${kt}">共通テスト利用（大学での試験なし）</button></span></label>
+  ${CF.map(([k,l,t,r,ph])=>(k=='ex'&&kt)?'':`<label for="cf_${k}">${l}${need(k,r)?'<span class="req">必須</span>':'<span class="opt2">任意</span>'}
+    <input id="cf_${k}" data-cf="${k}" type="${t}" ${t=='date'?'min="2026-12-01" max="2027-03-31"':''} value="${esc(v[k]||'')}" ${ph?`placeholder="${esc(ph)}"`:''}></label>`).join('')}
+  </div><p class="hint" id="cfm"></p>
+  <div class="row"><button class="btn go" id="cfa">マイカレンダーに追加する</button><button class="btn" id="cfx">やめる</button></div></div>`;
+}
+function bindCustom(){
+  document.querySelectorAll('[data-cf]').forEach(i=>i.oninput=()=>{st.cfd[i.dataset.cf]=i.value.trim?i.value:i.value});
+  document.querySelectorAll('#cf [data-k]').forEach(b=>b.onclick=()=>{st.cfd.k=+b.dataset.k;if(st.cfd.k==2)delete st.cfd.ex;s3();$('#cf').scrollIntoView({block:'start'})});
+  $('#cfx').onclick=()=>{st.cf=false;st.cfd={k:0};s3()};
+  $('#cfa').onclick=()=>{
+    const v={...st.cfd};for(const k in v)if(typeof v[k]=='string')v[k]=v[k].trim();
+    const kt=v.k==2,miss=[];
+    for(const[k,l,t,r]of CF){const nd=k=='ex'?!kt:k=='ad'?kt:r;if(nd&&!v[k])miss.push(l)}
+    const bad=[];
+    if(v.ex&&v.rs&&v.rs<v.ex)bad.push('合格発表日が試験日より前になっています');
+    if(v.rs&&v.ff&&v.ff<v.rs)bad.push('手続の最終締切が合格発表日より前になっています');
+    if(v.f1&&v.ff&&v.ff<v.f1)bad.push('手続の最終締切が入学金の締切より前になっています');
+    if(miss.length||bad.length){$('#cfm').textContent=(miss.length?`まだ入っていない項目：${miss.join('・')}。`:'')+bad.join('。');
+      document.querySelectorAll('[data-cf]').forEach(i=>i.classList.toggle('miss',miss.includes(CF.find(c=>c[0]==i.dataset.cf)[1])));return}
+    const c={u:v.u,gk:v.gk||'',n:v.n,k:kt?2:0,ex:kt?'':v.ex,rs:v.rs,f1:v.f1||'',ff:v.ff,ad:v.ad||''};
+    st.custom.push(c);track('add_custom_school');const mo=+((kt?c.ad:c.ex)||'').slice(5,7);if(mo>=1&&mo<=3&&(kt?c.ad:c.ex).startsWith('2027'))st.month=mo;
+    st.cf=false;st.cfd={k:0};save();s3();toast('マイカレンダーに追加しました');window.scrollTo({top:0,behavior:'smooth'})};
+}
+
+/* ---------- 4画面目 ---------- */
+function s4(){
+  const p=st.picks;
+  $('#view').innerHTML=`<h2>興味のある大学を選ぶ（3大学まで）</h2>
+  <p class="note">選んだ大学の中から、受験科目（${esc(subjText())}）で受けられる学部・学科を出します。</p>
+  <div class="card">${groups().map(([n,L])=>`<div class="gh">${esc(n)}</div><div class="ug">${L.map(u=>`<button data-u="${esc(u)}" aria-pressed="${p.includes(u)}" ${!p.includes(u)&&p.length>=3?'disabled':''}>${esc(u)}</button>`).join('')}</div>`).join('')}
+  <p class="note" style="margin-top:10px">${p.length} / 3 大学</p></div>
+  <div class="row"><button class="btn go" id="nx" ${p.length?'':'disabled'}>受験科目で受験できる学部を表示</button></div>`;
+  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=b.dataset.u;st.picks=p.includes(u)?p.filter(x=>x!=u):[...p,u];save();show()});
+  $('#nx').onclick=()=>go('s5');
+}
+
+/* ---------- 5画面目 ---------- */
+function baseRank(){
+  if(st.first==null)return null;
+  const fm=st.entries.filter(e=>M[e.m][0]==st.first).map(e=>rk(M[e.m][3])).filter(x=>x!=null);
+  const all=(byDept[st.first]||[]).map(i=>rk(M[i][3])).filter(x=>x!=null);
+  const L=fm.length?fm:all;return L.length?Math.min(...L):null;
+}
+// マスタE列のランク（A〜O）で、第一志望の学科のランクと比べる
+// 上下1段まで＝第一志望群／2段以上上＝チャレンジ群／第一志望群から3段後ろまで＝第２志望群／それより下＝おさえ群
+const tierOf=(r,b)=>{const d=r-b;return d<=-2?0:d<=1?1:d<=4?2:3};
+const tierTag=r=>{const b=baseRank();if(b==null||r==null)return'';const t=tierOf(r,b);return`<span class="tg gr t${t}">${TIER[t]}</span>`};
+function campText(c){if(!c)return'';let t=`${c.c1}（${c.p1}）`;if(c.y)t+=`、${c.y}から${c.c2}（${c.p2}）`;return t}
+function s5(){
+  const um=umask(),b=baseRank(),R=ref(),F=st.flt,useF=F.pre||F.wait;
+  let h=`<button class="back" id="bk">← 大学を選び直す</button><h2>受験科目で受けられる学部・学科</h2>
+  <p class="note">受験科目：${esc(subjText())}。行を押すと受験方式が出ます。群は第一志望の学科と比べた目安です${b==null?'（第一志望の学科にランクがないため、表示していません）':''}。</p>
+  <div class="flt"><b>絞り込み</b>（両方を選ぶと、両方に当てはまる方式だけになります）
+  <div class="chips"><button class="chip" data-f="pre" aria-pressed="${F.pre}" ${R.ex?'':'disabled'}>練習として：第一志望より前に受けられる</button><button class="chip" data-f="wait" aria-pressed="${F.wait}" ${R.rs?'':'disabled'}>第一志望の発表を待てる（発表より後に手続〆）</button>${useF?'<button class="chip pre" data-f="clear">絞り込みを外す</button>':''}</div>
+  <p class="note" style="margin:0">${R.ex||R.rs?`第一志望の試験日 ${R.ex?md(R.ex):'—（共テ利用のみ）'}　／　第一志望の合格発表 ${R.rs?md(R.rs):'—'}。手続〆は、入学金の締切があればその日、なければ手続最終の日で見ています。`:'第一志望の受験方式をカレンダーに入れると使えます。'}</p></div>`;
+  for(const u of st.picks){
+    const ds=D.map((d,i)=>i).filter(i=>S[D[i][0]]==u);
+    const rows=[];
+    for(const di of ds){
+      const ok=(byDept[di]||[]).filter(i=>can(M[i][5],um)&&(!useF||M[i][8].some(d=>pass({k:M[i][2]},d,R,F))));if(!ok.length)continue;
+      const rs=ok.filter(i=>M[i][2]!=2).map(i=>rk(M[i][3])).filter(x=>x!=null);
+      let tier='';
+      if(b!=null&&rs.length){const ts=[...new Set(rs.map(r=>tierOf(r,b)))].sort();tier=ts.length>1?`<span class="t${ts[0]}">${TIER[ts[0]]}</span>〜<span class="t${ts.at(-1)}">${TIER[ts.at(-1)]}</span>`:`<span class="t${ts[0]}">${TIER[ts[0]]}</span>`}
+      else if(!rs.length)tier='<span class="t3">共テ利用のみ</span>';
+      rows.push({di,d:dept(di),tier});
+    }
+    h+=`<h3>${esc(u)}（${useF?'条件に合う学科':'受けられる学科'} ${rows.length} / ${ds.length}）</h3>`;
+    if(!rows.length){h+=`<p class="note">${useF?'選んだ科目と絞り込みの条件に合う学科は見つかりませんでした。':'選んだ科目で受けられる学科は見つかりませんでした。'}</p>`;continue}
+    let lf='';h+='<div class="dl">';
+    for(const r of rows){
+      if(r.d.f!=lf){h+=`<div class="fh">${esc(r.d.f)}</div>`;lf=r.d.f}
+      const inCal=st.entries.some(e=>M[e.m][0]==r.di),op=st.open==r.di;
+      h+=`<button class="dr" data-d="${r.di}" aria-expanded="${op}"><span>${esc(r.d.g)}${r.di==st.first?'<span class="tg fc">第一志望</span>':inCal?'<span class="tg in">カレンダーに入っています</span>':''}</span><span class="cp">${esc(campText(r.d.c))}</span><span class="tier">${r.tier}</span></button>`;
+      if(op)h+=`<div class="panel" id="pn"><p class="note" style="margin:8px 0 0">${esc(r.d.u)} ${esc(r.d.f)} ${esc(r.d.g)}　受験する方式・日程を選んでください（複数可）。</p>${optRows(r.di,F)}<div class="row"><button class="btn go" id="ok">マイカレンダーに追加</button><button class="btn" id="cl">閉じる</button></div></div>`;
+    }
+    h+='</div>';
+  }
+  $('#view').innerHTML=h;
+  $('#bk').onclick=()=>go('s4');
+  document.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{const k=x.dataset.f;if(k=='clear'){F.pre=F.wait=false}else F[k]=!F[k];st.open=null;save();s5()});
+  document.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const di=+x.dataset.d;st.open=st.open==di?null:di;s5();const p=$('#pn');if(p)p.previousElementSibling.scrollIntoView({block:'start',behavior:'smooth'})});
+  if($('#pn')){bindOpts($('#pn'));$('#cl').onclick=()=>{st.open=null;s5()};$('#ok').onclick=()=>{const n=commit(st.open,$('#pn'));st.open=null;go('s3');toast(n?`${n}件をカレンダーに追加しました`:'選んだ方式はありません')}}
+}
+
+load().catch(e=>{$('#load').textContent='データを読み込めませんでした：'+e.message});
+}
+</script>
+</body>
+</html>
